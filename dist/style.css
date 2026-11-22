@@ -106,14 +106,25 @@ header{min-height:62px}.brand{font-size:1.23rem}nav>a:not(.pill){display:none}
 @media(prefers-reduced-motion:no-preference) {
   .soft-enter {animation:soft-enter 180ms cubic-bezier(.22,1,.36,1) both}
   .project-link i {transition:transform 160ms cubic-bezier(.22,1,.36,1)}
+  #top:not(:has(#case:target,#brief:target)) .intro > :is(.meta,h1,.lead) {
+    animation:page-enter 320ms cubic-bezier(.22,1,.36,1) backwards;
+  }
+  #top:not(:has(#case:target,#brief:target)) .intro > :is(.tabs,.examples) {
+    animation:page-enter 340ms cubic-bezier(.22,1,.36,1) 75ms backwards;
+  }
+  .section-enter {animation:page-enter 320ms cubic-bezier(.22,1,.36,1)}
 }
 @media(prefers-reduced-motion:no-preference) and (max-width:700px) {
-  .panel-enter {animation:soft-enter 160ms cubic-bezier(.22,1,.36,1) both}
+  .panel-enter {animation:soft-enter 220ms cubic-bezier(.22,1,.36,1) both}
 }
 @media(prefers-reduced-motion:no-preference) and (hover:hover) {
   .project-link:hover i {transform:translate(2px,-2px)}
 }
 @keyframes soft-enter {
   from {opacity:.55;transform:translateY(3px)}
+  to {opacity:1;transform:translateY(0)}
+}
+@keyframes page-enter {
+  from {opacity:.64;transform:translateY(8px)}
   to {opacity:1;transform:translateY(0)}
 }

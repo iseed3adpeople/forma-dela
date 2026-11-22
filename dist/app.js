@@ -227,4 +227,17 @@ if (new URLSearchParams(location.search).get('service') === 'event') {
   updateQuestion();
 }
 
-
+if ('IntersectionObserver' in window) {
+  const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+  const sections = new IntersectionObserver(entries => {
+    for (const {target, isIntersecting} of entries) {
+      if (!isIntersecting) continue;
+      sections.unobserve(target);
+      if (motion.matches && !target.matches(':target, :focus-within')) {
+        target.classList.add('section-enter');
+      }
+    }
+  }, {rootMargin: '0px 0px -36px 0px'});
+  sections.observe(byId('case'));
+  sections.observe(byId('brief'));
+}
