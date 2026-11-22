@@ -1,0 +1,22 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f6f5f1"><meta name="description" content="Форма дела. Студия заказной разработки для бизнеса и агентств. Попробуйте живую афишу и бронирование фотостудии."><title>Форма дела · Студия разработки</title><link rel="stylesheet" href="style.css"><script defer src="app.js"></script></head><body>
+<header><a class="brand" href="#top"><i aria-hidden="true"></i>Форма дела</a><nav aria-label="Разделы"><a href="#services">Услуги</a><a href="#case">Проект</a><a class="pill" href="#brief">Обсудить задачу</a></nav></header>
+<main id="top">
+<section class="intro" id="services"><p class="meta">Студия заказной разработки</p>
+<h1>Интерактивы для событий.<br><em>Сервисы для бизнеса.</em></h1>
+<p class="lead">Проектируем игры для стендов и сервисы для работы с клиентами. От первого прототипа до запуска.</p>
+<div class="tabs" aria-label="Примеры услуг"><button data-panel="poster" aria-pressed="true">Для события</button><button data-panel="booking" aria-pressed="false">Для бизнеса</button></div>
+<div class="examples">
+<article id="poster"><div class="preview ink"><canvas id="art" width="1050" height="600" aria-label="Афиша фестиваля ШУМ. Можно рисовать или нажать «Добавить штрих»."></canvas><span id="posterHint" aria-hidden="true">Проведи по буквам</span></div>
+<div class="copy"><p class="meta">Интерактив для мероприятия</p><h2>Афиша в руках гостя</h2><p>Оставьте свой жест на афише. Проведите по буквам и отпустите, чтобы сохранить рисунок волны.</p>
+<div class="actions"><button id="stroke">Добавить штрих</button><button id="save" hidden>Сохранить мою афишу</button><button id="clear" hidden>Попробовать ещё</button></div><a class="next" href="#brief" data-brief="0">Обсудить интерактив</a></div></article>
+<article id="booking"><div class="preview room"><img src="daylight-studio.jpg" alt="Светлый съёмочный зал с большими окнами, циклорамой и студийным светом"></div>
+<div class="copy"><p class="meta">Сервис онлайн-записи</p><h2>Бронирование фотостудии</h2>
+<p>Светлый зал · 2 000 ₽ за час<br><small>Демонстрационное расписание и тариф</small></p>
+<div class="book-fields"><label>Дата съёмки<select id="day"></select></label><label>Длительность<select id="hours"><option value="1">1 час</option><option value="2">2 часа</option><option value="3">3 часа</option></select></label></div>
+<fieldset class="slots"><legend>Начало съёмки, МСК</legend><div id="times"></div></fieldset>
+<p id="availability" role="status"></p><button id="suggested" hidden></button><div class="request-row"><strong id="price"></strong><button id="request" class="primary" aria-controls="summary" aria-expanded="false">Посмотреть заявку</button></div>
+<div id="summary" class="receipt" hidden><small>Заявка для администратора</small><strong>Светлый зал</strong><p id="appointment"></p><b id="amount"></b></div>
+<div><a class="next" href="#brief" data-brief="1">Обсудить сервис записи</a></div></div></article>
+</div></section>
+<a class="project-link" id="case" href="iskra-kamchatki.html"><div><p class="meta">Избранный проект</p><h2>Искра <em>Камчатки</em></h2></div><div><p>Сенсорная игра для выставочного стенда. От выбора игрушки до последней детали.</p><span>Смотреть проект <i aria-hidden="true">↗</i></span></div></a>
+<section id="brief" class="brief"><div><p class="meta">Начать проект</p><h2>Какая у вас задача?</h2><p>Расскажите, для кого нужен проект и что должен уметь пользователь. Готовый бриф можно скопировать для переписки.</p></div><form><label>Направление<select id="direction"><option>Выставочный интерактив</option><option>Веб-сервис для бизнеса</option><option>Другая задача</option></select></label><label><span id="question">Что посетитель должен запомнить после вашего мероприятия?</span><textarea id="task" required rows="4" placeholder="Опишите задачу своими словами"></textarea></label><label>Когда нужен запуск?<input id="deadline" placeholder="Дата или примерный срок"></label><button class="btn">Скопировать бриф</button><p role="status" id="feedback"></p><textarea id="manual" aria-label="Бриф для копирования" readonly hidden></textarea></form></section></main><footer><a class="brand" href="#top">Форма дела</a><a href="#top">Наверх ↑</a></footer></body></html>
