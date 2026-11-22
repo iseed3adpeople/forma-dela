@@ -227,17 +227,30 @@ if (new URLSearchParams(location.search).get('service') === 'event') {
   updateQuestion();
 }
 
-if ('IntersectionObserver' in window) {
-  const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+const scrollMotion = matchMedia('(prefers-reduced-motion: no-preference)');
+if ('IntersectionObserver' in window && scrollMotion.matches) {
   const sections = new IntersectionObserver(entries => {
     for (const {target, isIntersecting} of entries) {
       if (!isIntersecting) continue;
       sections.unobserve(target);
-      if (motion.matches && !target.matches(':target, :focus-within')) {
+      target.classList.remove('section-pending');
+      if (scrollMotion.matches && !target.matches(':target, :focus-within')) {
         target.classList.add('section-enter');
       }
     }
-  }, {rootMargin: '0px 0px -36px 0px'});
-  sections.observe(byId('case'));
-  sections.observe(byId('brief'));
+  }, {rootMargin: '0px 0px -42px 0px'});
+  const blocks = document.querySelectorAll('.tabs, .examples .preview, .examples .copy, #case, #brief');
+  for (const block of blocks) {
+    block.classList.add('section-pending');
+    block.addEventListener('animationend', event => {
+      if (event.target === block && event.animationName === 'scroll-enter') {
+        block.classList.remove('section-enter');
+      }
+    });
+    block.addEventListener('focusin', () => {
+      sections.unobserve(block);
+      block.classList.remove('section-pending', 'section-enter');
+    }, {once: true});
+    sections.observe(block);
+  }
 }
