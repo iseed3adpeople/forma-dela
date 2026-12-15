@@ -3,74 +3,50 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#171715">
+<meta name="theme-color" content="#f6f5ee">
 <title>Форма дела — студия интерактивной разработки</title>
-<meta name="description" content="Игры для сенсорных стендов, конструкторы открыток и сервисы для бизнеса. Три рабочих демо студии «Форма дела».">
-<link rel="icon" href="mark.svg"><link rel="preload" href="golos.ttf" as="font" crossorigin>
+<meta name="description" content="Игры для сенсорных стендов, сайты и веб-сервисы. Выставочный проект студии «Форма дела» — игра «Искра Камчатки».">
+<link rel="icon" href="mark.svg">
+<link rel="preload" href="golos.ttf" as="font" crossorigin>
+<link rel="preload" href="lora-italic.ttf" as="font" crossorigin>
 <link rel="stylesheet" href="style.css">
-<script defer src="app.js"></script><script defer src="light.js"></script><script defer src="reveal.js"></script>
+<script defer src="app.js"></script><script defer src="light.js"></script>
 </head>
 <body>
 <div class="opening" id="top">
 <canvas id="light" aria-hidden="true"></canvas>
-<header><a class="brand" href="#top"><i></i>Форма дела</a>
-<nav id="menu"><a href="#services">Демо</a><a href="#case">Искра Камчатки</a><a href="#process">Как работаем</a></nav>
-<a class="pill" href="#brief">Составить бриф</a>
-<button id="burger" aria-controls="menu" aria-expanded="false" aria-label="Меню"><span></span></button></header>
-<section class="hero">
+<header><a class="brand" href="#top"><img width="39" height="36" src="mark.svg" alt="">Студия интерактивной<br>разработки</a>
+<nav><a href="#case">Проект</a><a href="#brief">Составить бриф</a></nav></header>
+<main class="hero">
 <div class="pitch">
-<p class="meta">Студия интерактивной разработки</p>
-<h1>Игры, сайты<br><em>и сервисы</em></h1>
-<p class="lead">Создаём игры для выставочных стендов, конструкторы открыток и веб-сервисы для бизнеса.</p>
-<a class="start" href="#services"><svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18" aria-hidden="true"><path d="M4 3Q4 1 6 2L18 9Q19 10 18 11L6 18Q4 19 4 17Z"/></svg>Выбрать демо</a>
+<h1>Форма<br><em>дела</em></h1>
+<p>Разрабатываем игры для выставочных стендов, сайты и сервисы онлайн-записи.</p>
 </div>
 <div class="deck">
-<div class="hint"><svg width="20" height="22" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 2l15 10-7 1-4 6z" stroke-linejoin="round"/></svg>Управляйте частицами<span> курсором</span></div>
+<a href="#case">Искра Камчатки</a>
 <div class="scenes" role="group" aria-label="Форма частиц">
 <button data-shape="0" aria-pressed="true">Поток</button>
 <button data-shape="1" aria-pressed="false">Орбита</button>
 <button data-shape="2" aria-pressed="false">Волна</button>
 <button id="pause" aria-label="Пауза"></button>
-</div></div></section></div>
-<main><section id="services" class="block">
-<p class="meta">Демо студии</p><h2>Попробуйте сами</h2>
-<div class="tabs" role="group" aria-label="Демонстрации">
-<button data-panel="game" aria-pressed="true">Реакция</button>
-<button data-panel="poster" aria-pressed="false">Открытка</button>
-<button data-panel="booking" aria-pressed="false">Онлайн-запись</button></div>
-<div class="examples" data-active="game">
-<article id="game">
-<button id="pulse" data-state="idle"><svg aria-hidden="true" viewBox="-110 -110 220 220"><g id="rays"></g><circle r="26" fill="currentColor"/></svg><strong>Начать игру</strong></button>
-<div class="copy"><p class="meta">Игра на реакцию</p><h2>Поймай вспышку</h2>
-<p>Нажмите «Начать игру». Как только появится солнце, нажмите на поле ещё раз или пробел. Если поспешите, попытка не засчитается.</p>
-<p id="progress" role="status">Время реакции измеряется в миллисекундах.</p><div><a class="next" href="#brief" data-brief="0">Бриф на игру</a></div></div></article>
-<article id="poster"><div class="preview"><canvas id="art" width="1500" height="1200" aria-label="Открытка с горным пейзажем"></canvas></div>
-<div class="copy"><p class="meta">Конструктор открыток</p><h2>Привет из гор</h2>
-<p>Напишите пару слов и выберите пейзаж. Каждый раз горы складываются по-новому.</p>
-<label>Текст на открытке<input id="caption" maxlength="36" value="С теплом, с Камчатки"></label>
-<label>Палитра<select id="palette"><option>Закат</option><option>Хвойный лес</option><option>Чёрный песок</option></select></label>
-<div class="actions"><button id="shuffle">Другой пейзаж</button><button class="primary" id="save">Скачать PNG</button></div><a class="next" href="#brief" data-brief="2">Бриф на конструктор</a></div></article>
-<article id="booking"><div class="preview room"><img src="daylight-studio.jpg" alt="Светлый съёмочный зал с большими окнами, циклорамой и студийным светом"></div>
-<div class="copy"><p class="meta">Сервис онлайн-записи</p><h2>Выберите время съёмки</h2>
-<p>Светлый зал · 2 000 ₽ за час<br><small>Демонстрационное расписание и тариф</small></p>
-<div class="book-fields"><label>Дата съёмки<select id="day"></select></label><label>Длительность<select id="hours"><option value="1">1 час</option><option value="2">2 часа</option><option value="3">3 часа</option></select></label></div>
-<fieldset class="slots"><legend>Начало съёмки, МСК</legend><div id="times"></div></fieldset>
-<p id="availability" role="status"></p><button id="suggested" hidden></button><div class="request-row"><strong id="price"></strong><button id="request" class="primary" aria-controls="summary" aria-expanded="false">Посмотреть заявку</button></div>
-<div id="summary" class="receipt" hidden><small>Заявка для администратора</small><strong>Светлый зал</strong><p id="appointment"></p><b id="amount"></b></div>
-<div><a class="next" href="#brief" data-brief="1">Бриф на сервис записи</a></div></div></article>
+</div></div></main></div>
+<section id="case">
+<div class="spread">
+<div><p class="label">Игра для сенсорного стенда</p>
+<h2>Искра<br><em>Камчатки</em></h2>
+<p>Гость выставки выбирает корякскую неваляшку, собирает её из фрагментов и открывает факт о Камчатке.</p>
+<a href="iskra-kamchatki.html">Смотреть проект</a></div>
+<a class="screen" href="iskra-kamchatki.html" aria-label="Открыть проект «Искра Камчатки»"><canvas width="1500" height="1050" id="volcano" aria-hidden="true"></canvas></a>
 </div></section>
-<section id="case" class="feature">
-<div><p class="meta">Выставочный проект</p><h2>Искра<br>Камчатки</h2>
-<p>Посетитель стенда выбирает корякскую неваляшку, собирает её на сенсорном экране и открывает факт о Камчатке.</p>
-<a class="start" href="iskra-kamchatki.html">Смотреть проект</a></div>
-<img loading="lazy" src="iskra-portrait.webp" alt="Неваляшка в белой кухлянке"></section>
-<section id="process" class="block split">
-<div><p class="meta">Студия</p><h2>От идеи<br>до запуска</h2></div>
-<div class="steps">
-<details open><summary>Сценарий</summary><p>Начинаем с действия. Что гость успеет сделать за минуту у стенда? Как клиент выберет услугу без звонка? Вместе разбираем путь человека от первого касания до результата.</p></details>
-<details><summary>Рабочий прототип</summary><p>Собираем первую версию главного действия. Даём вам сыграть партию или оформить заказ и вместе смотрим, где нужны подсказки, а какие шаги можно убрать.</p></details>
-<details><summary>Разработка и запуск</summary><p>Собираем интерфейс, добавляем анимацию и проверяем сценарии на целевых устройствах. Для выставки проверяем возврат игры к старту, для веб-сервиса — обработку заявок и ошибок.</p></details>
-</div></section>
-<section id="brief" class="block split">
-<div><p class="meta">Бриф</p><h2>Что создадим<br>вместе?</h2>
-<p>Опишите задачу и укажите срок. Скопируйте бриф в переписку или скачайте файлом. Сайт ничего не отправляет.</p></div><form><label>Направление<select id="direction"><option>Выставочный интерактив</option><option>Веб-сервис для бизнеса</option><option>Конструктор открыток</option><option>Другая задача</option></select></label><label><span id="question">Что посетитель должен запомнить после вашего мероприятия?</span><textarea id="task" required rows="4" placeholder="Опишите задачу своими словами"></textarea></label><label>Когда нужен запуск?<input id="deadline" placeholder="Дата или примерный срок"></label><div class="actions"><button class="start">Скопировать бриф</button><button type="button" id="download">Скачать .txt</button></div><p role="status" id="feedback"></p><textarea id="manual" aria-label="Бриф для копирования" readonly hidden></textarea></form></section></main><footer><a class="brand" href="#top"><i></i>Форма дела</a><a href="#top">Наверх</a></footer></body></html>
+<details id="brief">
+<summary>Составить бриф</summary>
+<div class="spread"><p>Опишите проект, затем скопируйте текст в переписку или скачайте его файлом. Сайт ничего не отправляет.</p>
+<form>
+<label>Что нужно сделать?<textarea id="task" required rows="3" placeholder="Например, игру для стенда на выставке"></textarea></label>
+<label>Где это будет работать?<input id="place" placeholder="Сенсорный экран, телефон или сайт"></label>
+<label>Когда нужен запуск?<input id="deadline" placeholder="Дата или примерный срок"></label>
+<div class="actions"><button type="submit">Скопировать бриф</button><button type="button" id="download">Скачать .txt</button></div>
+<p role="status" id="feedback"></p><textarea id="manual" aria-label="Бриф для копирования" readonly hidden></textarea>
+</form></div></details>
+<footer><a href="#top">Форма дела</a><a href="#top">Наверх</a></footer>
+</body></html>

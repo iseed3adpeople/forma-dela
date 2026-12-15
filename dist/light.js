@@ -50,19 +50,17 @@
       float dist=length(delta);
       p.xy+=delta*mouse.z*1.75*exp(-dist*dist*11.);
       vec2 pos=viewport.zw+p.xy*size;
-      float star=step(.991,b);
-      pos=mix(pos,vec2(seed.x,seed.y)*viewport.xy+10.*vec2(sin(c*44.+s),cos(b*311.+s)),star);
       gl_Position=vec4(pos/viewport.xy*2.-1.,0.,1.);
       float spark=pow(c,12.);
       gl_PointSize=density*(1.93+1.25*spark+1.5*dust+.5*p.z);
       float tint=.5+.5*sin(a*2.+.9*v+s*.6+p.z*1.8);
-      vec3 col=mix(vec3(1.,.145,.048),vec3(1.,.63,.19),smoothstep(.15,.94,tint));
-      col+=vec3(.06,.17,.18)*smoothstep(.3,.91,p.y);
+      vec3 col=mix(vec3(.02,.85,.98),vec3(.17,.99,.96),smoothstep(.15,.94,tint));
+      col+=vec3(.02,.03,.075)*smoothstep(.3,.91,p.y);
       float stripe=.45+.55*pow(.5+.5*cos(v*80.+sin(a*4.+s)*1.5),3.);
       float glow=(.49+.17*p.z+.27*spark)*stripe*(1.-dust*.57);
       glow*=1.+.44*sin(3.*a+v*4.-2.*s);
       glow+=.26*mouse.z*exp(-dist*dist*7.);
-      color=mix(col*glow,vec3(.72,.49,.30)*(.05+.32*spark),star);
+      color=col*glow*1.22;
     }`);
     shader(gl.FRAGMENT_SHADER,`
     precision mediump float;
@@ -103,7 +101,7 @@
       ctx.globalCompositeOperation='lighter';
       for(let j=0;j<90;j++){
         const v=j/45-1;
-        ctx.fillStyle=j%4?'#ff572078':'#ffc2649a';
+        ctx.fillStyle=j%4?'#04beef94':'#17eeeeaa';
         for(let i=0;i<320;i++){
           const a=i/320*6.283,r=.68+.15*Math.sin(3*a+t*.3)+.25*v*Math.cos(2*a+t*.4),u=i/120-1.33;
           let dx=weight[0]*r*Math.cos(a)+weight[1]*.86*Math.cos(v*1.57)*Math.cos(a+t*.3)+weight[2]*u;
@@ -118,12 +116,12 @@
     width=root.clientWidth;height=root.clientHeight;
     dpr=Math.min(devicePixelRatio,1.8);
     canvas.width=width*dpr;canvas.height=height*dpr;
-    if(width<=850){
+    if(width<=720){
       const r=document.querySelector('.deck').getBoundingClientRect();
-      cx=width/2;scale=Math.min(width*.405,248);cy=r.top-root.getBoundingClientRect().top-scale*1.10;
+      cx=width/2;scale=Math.min(width*.38,248);cy=r.top-root.getBoundingClientRect().top-scale*1.19;
     }else{
-      cx=width/2+Math.min(width*.23,385);cy=height*.5;
-      scale=Math.min(width*.236,height*.372,430);
+      cx=width/2+Math.min(width*.224,370);cy=height*.5;
+      scale=Math.min(width*.218,height*.372,430);
     }
     draw();
   }
