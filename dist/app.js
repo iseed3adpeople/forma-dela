@@ -1,7 +1,6 @@
 document.querySelector('form').onsubmit = async event => {
   event.preventDefault();
-  const lines = [byId('direction').value, byId('task').value.trim(), 'Срок: ' + (byId('deadline').value.trim() || 'обсудим')];
-  const brief = lines.join('\n');
+  const brief = buildBrief();
   const manual = byId('manual');
   try {
     await navigator.clipboard.writeText(brief);
@@ -15,7 +14,7 @@ document.querySelector('form').onsubmit = async event => {
   }
 };
 const byId = id => document.getElementById(id);
-const questions = ['Что посетитель должен запомнить после вашего мероприятия?', 'Что сейчас приходится уточнять у клиента вручную?', 'Какую задачу вы хотите решить?'];
+const questions = ['Что посетитель должен запомнить после вашего мероприятия?', 'Что сейчас приходится уточнять у клиента вручную?', 'Для какого события нужны открытки и что гости смогут менять?', 'Какую задачу вы хотите решить?'];
 function updateQuestion() {
   byId('question').textContent = questions[byId('direction').selectedIndex];
 }
@@ -100,119 +99,97 @@ request.onclick = event => {
 };
 renderBooking();
 
-const canvas = byId('art');
-const ctx = canvas.getContext('2d');
-const {width, height} = canvas;
-function layer() {
-  const surface = document.createElement('canvas');
-  surface.width = width;
-  surface.height = height;
-  return surface;
+const pulse=byId('pulse'), result=byId('progress');
+for(let i=0;i<24;i++){
+  const ray=document.createElementNS('http://www.w3.org/2000/svg','rect');
+  Object.entries({x:-5,y:-101,width:10,height:65,rx:5,transform:'rotate('+i*15+')'}).forEach(([k,v])=>ray.setAttribute(k,v));
+  byId('rays').append(ray);
 }
-const ink = layer();
-const mask = ink.getContext('2d');
-const lettering = layer();
-const face = lettering.getContext('2d');
-const waves = layer();
-const paper = waves.getContext('2d');
-paper.fillStyle = '#ebeae4';
-paper.fillRect(0, 0, width, height);
-paper.strokeStyle = '#242522';
-paper.lineWidth = 3;
-for (let y = -120; y < height + 120; y += 9) {
-  paper.beginPath();
-  for (let x = 0; x <= width; x += 5) {
-    paper.lineTo(x, y + 60*Math.sin(x/95+y/100) + 44*Math.cos(x/126-y/140));
+let timer, shown, best=Infinity;
+function state(name,title){
+  pulse.dataset.state=name;
+  pulse.querySelector('strong').textContent=title;
+}
+function cancelRound(){
+  if(['go','wait'].includes(pulse.dataset.state)){
+    clearTimeout(timer);
+    state('idle','Начать игру');
+    result.textContent='Попытка прервана.';
   }
-  paper.stroke();
 }
-let last = null;
-let sample = 0;
-function paint(point) {
-  face.globalCompositeOperation = 'source-over';
-  face.fillStyle = '#1b1c1a';
-  face.fillRect(0,0,width,height);
-  face.fillStyle = '#f4f3ee';
-  face.font = '28px Golos, sans-serif';
-  face.fillText('Фестиваль звука', 45, 62);
-  face.fillRect(45, 89, width-90, 2);
-  face.font = '800 432px Golos, sans-serif';
-  const letters = [...'ШУМ'];
-  const widths = letters.map(letter => face.measureText(letter).width);
-  const scale = (width - 76) / widths.reduce((sum, value) => sum + value, 0);
-  let left = 38;
-  letters.forEach((letter, i) => {
-    const size = widths[i] * scale;
-    const offset = point ? left + size/2 - point.x : 0;
-    const drift = point ? Math.sign(offset) * 20 * Math.max(0,1-Math.abs(offset)/260) : 0;
-    face.save();
-    face.translate(left + drift, 493);
-    face.scale(scale, 1);
-    face.fillText(letter, 0, 0);
-    face.restore();
-    left += size;
-  });
-  face.globalCompositeOperation = 'destination-out';
-  face.drawImage(ink,0,0);
-  ctx.drawImage(waves,0,0);
-  ctx.drawImage(lettering,0,0);
-}
-function mark(a,b) {
-  byId('posterHint').hidden = true;
-  byId('save').hidden = false;
-  byId('clear').hidden = false;
-  mask.lineWidth = 84;
-  mask.lineCap = 'round';
-  mask.beginPath();
-  mask.moveTo(a.x,a.y);
-  mask.lineTo(b.x+.01,b.y);
-  mask.stroke();
-}
-function locationOnPoster(event) {
-  const box = canvas.getBoundingClientRect();
-  return {x:(event.clientX-box.left)*width/box.width,y:(event.clientY-box.top)*height/box.height};
-}
-canvas.onpointerdown = event => {
-  if (!event.isPrimary) return;
-  canvas.setPointerCapture(event.pointerId);
-  last = locationOnPoster(event);
-  mark(last,last);
-  paint(last);
-};
-canvas.onpointermove = event => {
-  if (!last || !canvas.hasPointerCapture(event.pointerId)) return;
-  const next = locationOnPoster(event);
-  mark(last,next);
-  last = next;
-  paint(next);
-};
-canvas.onlostpointercapture = () => {last = null;paint();};
-byId('stroke').onclick = () => {
-  const y = 225 + (sample++ % 3)*90;
-  for (let x = 70; x < 755; x += 5) {
-    mark({x,y:y+75*Math.sin(x/125)}, {x:x+5,y:y+75*Math.sin((x+5)/125)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelRound()});
+window.addEventListener('blur',cancelRound);
+function press(){
+  if(pulse.dataset.state==='wait'){
+    clearTimeout(timer);
+    state('end','Попробовать снова');
+    result.textContent='Слишком рано! Дождитесь вспышки.';
+  }else if(pulse.dataset.state==='go'){
+    const ms=Math.round(performance.now()-shown);
+    best=Math.min(best,ms);
+    state('end','Ещё раз');
+    result.textContent='Реакция — '+ms+' мс. Лучшее время — '+best+' мс.';
+  }else{
+    state('wait','Ждите…');
+    result.textContent='Нажмите, когда поле станет оранжевым.';
+    timer=setTimeout(()=>{
+      state('go','Жмите!');
+      shown=performance.now();
+    },1500+Math.random()*3000);
   }
-  paint();
+}
+pulse.onpointerdown=e=>{if(e.isPrimary && e.button===0){pulse.focus({preventScroll:true});press()}};
+pulse.onkeydown=e=>{
+  if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat)press()}
 };
-byId('clear').onclick = () => {
-  mask.clearRect(0, 0, width, height);
-  sample = 0;
-  paint();
-  byId('posterHint').hidden = false;
-  byId('save').hidden = byId('clear').hidden = true;
-};
-byId('save').onclick = () => {
-  const link = document.createElement('a');
-  link.download = 'shum-poster.png';
-  link.href = canvas.toDataURL('image/png');
+pulse.onclick=e=>{if(e.detail===0)press()};
+
+const canvas=byId('art'), ctx=canvas.getContext('2d');
+const palettes=[
+ ['#ffc185','#fff0bf','#ec7645','#ac3d29','#702c25','#351d1b'],
+ ['#d3dfbe','#fff6cf','#91aa83','#507c63','#275446','#102d28'],
+ ['#e7ded0','#f46233','#aaa197','#746f67','#474741','#1b1b19']
+];
+let seed=27;
+function paint(){
+  let n=seed;
+  const rand=()=>((n=Math.imul(n,1664525)+1013904223>>>0)/4294967296);
+  const c=palettes[byId('palette').selectedIndex];
+  ctx.fillStyle=c[0];ctx.fillRect(0,0,1500,1200);
+  ctx.fillStyle=c[1];ctx.beginPath();ctx.arc(270+rand()*960,330,204,0,Math.PI*2);ctx.fill();
+  for(let layer=0;layer<4;layer++){
+    const peak=250+rand()*1000,phase=rand()*6.28;
+    ctx.fillStyle=c[layer+2];ctx.beginPath();ctx.moveTo(0,1200);
+    for(let x=0;x<=1500;x+=3){
+      const ridge=layer<2?Math.min(295,Math.abs(x-peak)*.84):80;
+      const y=275+layer*170+ridge+55*Math.sin(x/178+phase)+19*Math.sin(x/43+phase)+6*Math.sin(x/12)+rand()*8;
+      ctx.lineTo(x,y);
+    }
+    ctx.lineTo(1500,1200);ctx.fill();
+  }
+  ctx.fillStyle='#ffefd5';ctx.globalAlpha=.13;
+  for(let i=0;i<55000;i++)ctx.fillRect(rand()*1500,rand()*1200,2,2);
+  ctx.globalAlpha=1;
+  const title=byId('caption').value.trim();
+  ctx.textAlign='center';ctx.font='560 112px Golos, sans-serif';
+  const size=Math.min(112,112*1320/Math.max(1,ctx.measureText(title).width));
+  ctx.font='560 '+size+'px Golos, sans-serif';
+  ctx.fillText(title,750,1060,1320);
+  canvas.setAttribute('aria-label','Горный пейзаж. '+title);
+}
+byId('caption').oninput=byId('palette').onchange=paint;
+byId('shuffle').onclick=()=>{seed+=1973;paint()};
+byId('save').onclick=()=>{
+  const link=document.createElement('a');
+  link.download='otkrytka.png';
+  link.href=canvas.toDataURL('image/png');
   link.click();
 };
-paint();
-
-document.fonts.ready.then(() => paint());
+paint();document.fonts.ready.then(paint);
 document.querySelectorAll('[data-panel]').forEach(button => {
   button.onclick = event => {
     if (button.getAttribute('aria-pressed') === 'true') return;
+    cancelRound();
     document.querySelector('.examples').dataset.active = button.dataset.panel;
     document.querySelectorAll('[data-panel]').forEach(tab => {
       tab.setAttribute('aria-pressed', String(tab === button));
@@ -226,3 +203,27 @@ if (new URLSearchParams(location.search).get('service') === 'event') {
   byId('direction').selectedIndex = 0;
   updateQuestion();
 }
+function buildBrief(){
+  const lines = [byId('direction').value, byId('task').value.trim(), 'Срок: ' + (byId('deadline').value.trim() || 'обсудим')];
+  const brief = lines.join('\n');
+  return brief;
+}
+byId('task').oninput = e => e.target.setCustomValidity(e.target.value.trim() ? '' : 'Опишите задачу');
+byId('download').onclick = () => {
+  if(!document.querySelector('form').reportValidity())return;
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([buildBrief()],{type:'text/plain;charset=utf-8'}));
+  a.download='Бриф — Форма дела.txt';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+};
+function menu(open){
+  byId('burger').setAttribute('aria-expanded',String(open));
+  byId('menu').classList.toggle('open',open);
+}
+document.addEventListener('click',e=>menu(e.target.closest('#burger') && !byId('menu').classList.contains('open') ? true:false));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
+document.querySelector('form').addEventListener('input',()=>{
+  byId('feedback').textContent='';
+  byId('manual').hidden=true;
+});
