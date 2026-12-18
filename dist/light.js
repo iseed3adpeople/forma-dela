@@ -1,157 +1,210 @@
 (() => {
-  const canvas=document.querySelector('#light'), root=document.querySelector('.opening');
-  const media=matchMedia('(prefers-reduced-motion: reduce)'), pause=document.querySelector('#pause');
-  let stopped=media.matches,visible=true,t=0,last=0,frame=0,mode=0;
-  let width,height,cx,cy,scale,dpr,px=0,py=0,x=0,y=0,force=0,active=false;
-  const weight=[1,0,0];
-  const gl=canvas.getContext('webgl',{alpha:true,antialias:false,premultipliedAlpha:true});
-  const ctx=gl?null:canvas.getContext('2d');
-  const count=105000;
-  let draw;
-  if(gl){
-    const program=gl.createProgram();
-    function shader(type,src){
-      const sh=gl.createShader(type);
-      gl.shaderSource(sh,src);gl.compileShader(sh);
-      if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));
-      gl.attachShader(program,sh);
-    }
-    shader(gl.VERTEX_SHADER,`
-    precision highp float;
-    attribute vec4 seed;
-    uniform vec4 viewport;
-    uniform vec3 mixShape,mouse;
-    uniform float time,size,density;
-    varying vec3 color;
-    void main(){
-      float a=seed.x*6.2831853;
-      float v=seed.y*2.-1., b=seed.z, c=seed.w;
-      float s=time*.38;
-      float angle=a+.32*v+.09*sin(s+a*2.)+.07*mouse.x;
-      float bend=2.*a+s+.81*sin(3.*a-s*.62);
-      float radius=.626+.095*sin(3.*a+s*.73)+.08*cos(2.*a-s)+.29*v*cos(bend)+.057*sin(4.*a+v*3.+s);
-      vec3 flow=vec3(radius*cos(angle),radius*sin(angle),.32*sin(bend)+.27*v*sin(bend)+.14*cos(3.*a-s));
-      flow.y+=.21*flow.x+.36*flow.z;
-      flow.x+=.12*flow.z;flow.y*=.9;
-      float k=a+s*.5;
-      float phi=v*1.52+.08*sin(k*5.+s);
-      vec3 sphere=.89*vec3(cos(phi)*cos(k),sin(phi),cos(phi)*sin(k));
-      sphere.xz*=mat2(cos(s),-sin(s),sin(s),cos(s));
-      sphere.xy*=mat2(.8,-.6,.6,.8);
-      float u=(seed.x-.5)*2.15;
-      vec3 wave=vec3(u,.38*sin(4.*u+s*2.+v*1.3)+.36*v+.16*u,.45*cos(5.*u+v*2.+s));
-      vec3 p=flow*mixShape.x+sphere*mixShape.y+wave*mixShape.z;
-      float dust=step(.845,b);
-      float jitter=.004+pow(b,13.)*.36;
-      p.xy+=jitter*vec2(sin(211.*c+s),cos(387.*c-s));
-      p.xy*=1.+p.z*.14;
-      p.xy+=mouse.xy*.105*p.z;
-      vec2 delta=p.xy-mouse.xy;
-      float dist=length(delta);
-      p.xy+=delta*mouse.z*1.75*exp(-dist*dist*11.);
-      vec2 pos=viewport.zw+p.xy*size;
-      gl_Position=vec4(pos/viewport.xy*2.-1.,0.,1.);
-      float spark=pow(c,12.);
-      gl_PointSize=density*(1.93+1.25*spark+1.5*dust+.5*p.z);
-      float tint=.5+.5*sin(a*2.+.9*v+s*.6+p.z*1.8);
-      vec3 col=mix(vec3(.02,.85,.98),vec3(.17,.99,.96),smoothstep(.15,.94,tint));
-      col+=vec3(.02,.03,.075)*smoothstep(.3,.91,p.y);
-      float stripe=.45+.55*pow(.5+.5*cos(v*80.+sin(a*4.+s)*1.5),3.);
-      float glow=(.49+.17*p.z+.27*spark)*stripe*(1.-dust*.57);
-      glow*=1.+.44*sin(3.*a+v*4.-2.*s);
-      glow+=.26*mouse.z*exp(-dist*dist*7.);
-      color=col*glow*1.22;
-    }`);
-    shader(gl.FRAGMENT_SHADER,`
-    precision mediump float;
-    varying vec3 color;
-    void main(){
-      vec2 p=gl_PointCoord*2.-1.;
-      float fade=1.-smoothstep(.02,1.,dot(p,p));
-      gl_FragColor=vec4(color*fade,max(color.r,max(color.g,color.b))*fade);
-    }`);
-    gl.linkProgram(program);
-    if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
-    gl.useProgram(program);
-    const points=new Float32Array(count*4);
-    for(let i=0;i<count;i++){
-      points[4*i]=Math.random();
-      points[4*i+1]=Math.floor(Math.random()*175)/174;
-      points[4*i+2]=Math.random();points[4*i+3]=Math.random();
-    }
-    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER,points,gl.STATIC_DRAW);
-    const loc=gl.getAttribLocation(program,'seed');
-    gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,4,gl.FLOAT,false,0,0);
-    gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
-    const U={};
-    for(const name of ['viewport','size','time','density','mixShape','mouse'])U[name]=gl.getUniformLocation(program,name);
-    draw=()=>{
-      gl.viewport(0,0,canvas.width,canvas.height);gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.uniform4f(U.viewport,width,height,cx,height-cy);
-      gl.uniform1f(U.size,scale);gl.uniform1f(U.time,t);
-      gl.uniform1f(U.density,dpr*Math.max(.68,scale/290));
-      gl.uniform3fv(U.mixShape,weight);gl.uniform3f(U.mouse,x,y,force);
-      gl.drawArrays(gl.POINTS,0,scale<200?48000:count);
-    };
-  }else{
-    // Software rendering for browsers without WebGL.
-    draw=()=>{
-      ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);
-      ctx.globalCompositeOperation='lighter';
-      for(let j=0;j<90;j++){
-        const v=j/45-1;
-        ctx.fillStyle=j%4?'#04beef94':'#17eeeeaa';
-        for(let i=0;i<320;i++){
-          const a=i/320*6.283,r=.68+.15*Math.sin(3*a+t*.3)+.25*v*Math.cos(2*a+t*.4),u=i/120-1.33;
-          let dx=weight[0]*r*Math.cos(a)+weight[1]*.86*Math.cos(v*1.57)*Math.cos(a+t*.3)+weight[2]*u;
-          let dy=weight[0]*(r*Math.sin(a)+.21*Math.sin(2*a+t*.3))+weight[1]*.86*Math.sin(v*1.57)+weight[2]*(.36*Math.sin(4*u+t*.5+v)+v*.38);
-          const f=force*Math.exp(-10*((dx-x)**2+(dy-y)**2));
-          ctx.fillRect(cx+scale*(dx+f*(dx-x)),cy-scale*(dy+f*(dy-y)),1.6,1.6);
-        }
-      }
-    };
+  const canvas = document.getElementById('light');
+  const stage = canvas.parentElement;
+  const context = canvas.getContext('2d', { alpha: false });
+  if (!context) return;
+
+  const pause = document.getElementById('pause');
+  const controls = document.querySelectorAll('[data-shape]');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const { sin, cos, exp, PI, min, max } = Math;
+  const strands = 56;
+  const segments = 180;
+  const sparkSpacing = 15;
+  const weights = [1, 0, 0];
+  const pointer = { x: 0, y: 0, strength: 0 };
+  const target = { x: 0, y: 0, strength: 0 };
+  let paused = motion.matches, visible = true, mode = 0;
+  let frame = 0, last = 0, time = 0;
+  let width, height, scaleX, scaleY, exposure, image, pixels;
+
+  // Accumulate light first. The same copper-to-white exposure curve is used
+  // on every device, even when GPU drawing is unavailable.
+  const colors = new Uint8ClampedArray(8192 * 4);
+  const palette = new Uint32Array(colors.buffer);
+  for (let i = 0; i < palette.length; i++) {
+    const light = i / 512;
+    colors[4 * i]     = 16 + 239 * (1 - exp(-light * 5.2));
+    colors[4 * i + 1] = 16 + 239 * (1 - exp(-light * .46));
+    colors[4 * i + 2] = 17 + 231 * (1 - exp(-light * .15));
+    colors[4 * i + 3] = 255;
   }
-  function resize(){
-    width=root.clientWidth;height=root.clientHeight;
-    dpr=Math.min(devicePixelRatio,1.8);
-    canvas.width=width*dpr;canvas.height=height*dpr;
-    cx=width/2;cy=height/2;
-    scale=Math.min(width*.398,height*.415,480);
+
+  // Seed once, so the strands and their particles stay in place on resize.
+  let seed = 127;
+  function random() {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  }
+  const lines = Array.from({ length: 3 * strands }, (_, i) => {
+    const offset = (i % strands + .22 * random()) * 2 / (strands - 1) - 1;
+    const light = (.14 + .42 * random() + 2.1 * random() ** 16) * (1 + .5 * offset ** 6);
+    return { band: Math.floor(i / strands) - 1, offset, light, start: (i * 7) % sparkSpacing };
+  });
+  const sparks = Float32Array.from({ length: lines.length * (segments / sparkSpacing) * 2 }, random);
+
+  // Deposit each sample into the four neighbouring pixels for subpixel lines.
+  function point(x, y, light) {
+    if (x < 0 || y < 0 || x >= width - 1 || y >= height - 1) return;
+    const col = x | 0, row = y | 0;
+    const dx = x - col, dy = y - row, i = row * width + col;
+    exposure[i]             += light * (1 - dx) * (1 - dy);
+    exposure[i + 1]         += light * dx * (1 - dy);
+    exposure[i + width]     += light * (1 - dx) * dy;
+    exposure[i + width + 1] += light * dx * dy;
+  }
+
+  function draw() {
+    const size = min(width, height);
+    const intensity = 2.3 * size / segments * min(1.48, max(.74, size / 620));
+    const [flow, orbit, wave] = weights;
+    const bend = sin(time), drift = sin(time * .82);
+    let spark = 0;
+    exposure.fill(0);
+
+    // All modes project the same three bands. Each strand keeps its identity
+    // when the visitor switches modes, including during a previous transition.
+    for (const { band, offset, light, start } of lines) {
+      const tilt = band * PI / 3 - .6 + .32 * bend - .51 * offset;
+      const ct = cos(tilt), st = sin(tilt);
+      let prevX, prevY;
+      for (let i = 0; i <= segments; i++) {
+        const t = i / segments, u = 2 * PI * t;
+        const c = cos(u), s = sin(u);
+        let x = 0, y = 0, power = 0;
+
+        if (flow) {
+          const twist = 2 * u - .53 + band * .42 + .30 * bend;
+          const radius = .82 + .17 * offset * cos(twist) + .089 * sin(2 * u + band * .45 + .55 * drift);
+          const dx = radius * c + .015 * band;
+          x += flow * dx;
+          y += flow * (-.38 * dx + .39 * band - .24 * s + .18 * offset * sin(twist)
+            + .084 * sin(2 * u + .4 * band + .6 * drift) - .035);
+          power += flow * (.58 - .49 * s) * (.81 + .38 * cos(offset * 4 + u * 2 + time));
+        }
+        if (orbit) {
+          const major = (.885 + .052 * cos(2 * u + band) + .024 * offset) * c;
+          const minor = (.46 + .11 * offset) * s;
+          x += orbit * (major * ct - minor * st);
+          y += orbit * (major * st + minor * ct);
+          power += orbit * (.59 + .43 * sin(u + band)) * (.68 + .37 * cos(offset * 4 + u * 2 + time));
+        }
+        if (wave) {
+          const dx = (t - .5) * 2.1;
+          const phase = 5 * dx + time * 1.6 + .85 * band + .67 * offset;
+          x += wave * dx;
+          y += wave * (.4 * sin(phase) + .16 * offset + .22 * band - .23 * dx);
+          power += wave * (.64 + .28 * cos(2 * phase + offset * 3)) * sin(PI * t) ** .8;
+        }
+
+        if (pointer.strength) {
+          const dx = x - pointer.x, dy = y - pointer.y;
+          const push = pointer.strength * exp(-9 * (dx * dx + dy * dy));
+          x += (dx - .32 * dy) * push;
+          y += (dy + .32 * dx) * push;
+          power += .26 * push;
+        }
+        x = width / 2 + x * scaleX;
+        y = height / 2 + y * scaleY;
+
+        if (i > 0) {
+          const dx = x - prevX, dy = y - prevY;
+          const n = Math.ceil(max(Math.abs(dx), Math.abs(dy)) * 1.35) || 1;
+          const energy = power * intensity * light / n;
+          for (let k = 0; k < n; k++) point(x - dx * (k / n), y - dy * (k / n), energy);
+          if (i % sparkSpacing === start) {
+            const a = sparks[spark++], b = sparks[spark++];
+            const radius = size * .058 * a * a;
+            const angle = b * 90 + time;
+            point(x + radius * cos(angle), y + radius * sin(angle), power * (.22 + b * b * 2));
+          }
+        }
+        prevX = x;
+        prevY = y;
+      }
+    }
+    for (let i = 0; i < pixels.length; i++) {
+      pixels[i] = palette[min(8191, exposure[i] * 512 | 0)];
+    }
+    context.putImageData(image, 0, 0);
+  }
+
+  function resize() {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    if (!w || !h) return;
+    const density = min(max(window.devicePixelRatio || 1, 1.25), 2, 1120 / max(w, h));
+    if (width === Math.round(w * density) && height === Math.round(h * density)) return;
+    width = canvas.width = Math.round(w * density);
+    height = canvas.height = Math.round(h * density);
+    scaleX = min(width * .427, height * .50);
+    scaleY = min(height * .412, width * .42);
+    exposure = new Float32Array(width * height);
+    image = context.createImageData(width, height);
+    pixels = new Uint32Array(image.data.buffer);
     draw();
   }
-  function tick(now){
-    frame=0;if(!visible||document.hidden||stopped)return;
-    const dt=Math.min(.06,(now-last)/1000);
-    if(dt>=1/(gl?50:26)){
-      last=now;t+=dt*.68;
-      let easing=1-Math.exp(-dt*5);
-      x+=(px-x)*easing;y+=(py-y)*easing;force+=(Number(active)-force)*easing;
-      weight.forEach((v,i)=>weight[i]+=((i===mode?1:0)-v)*easing);
+
+  function tick(now) {
+    if (now - last >= 1000 / 40) {
+      const dt = min(.06, (now - last) / 1000);
+      last = now;
+      time += dt * .56;
+      const ease = 1 - exp(-dt * 9);
+      for (const key of ['x', 'y', 'strength']) {
+        pointer[key] += (target[key] - pointer[key]) * ease;
+      }
+      if (pointer.strength < .001) pointer.strength = 0;
+      weights.forEach((value, i) => {
+        const wanted = Number(i === mode);
+        weights[i] = Math.abs(value - wanted) < .001 ? wanted : value + (wanted - value) * ease;
+      });
       draw();
     }
-    frame=requestAnimationFrame(tick);
+    frame = requestAnimationFrame(tick);
   }
-  function play(){
-    pause.classList.toggle('paused',stopped);
-    pause.setAttribute('aria-label',stopped?'Включить анимацию':'Пауза');
-    if(!frame&&visible&&!stopped&&!document.hidden)frame=requestAnimationFrame(tick);
+
+  function play() {
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+    pause.classList.toggle('paused', paused);
+    pause.setAttribute('aria-label', paused ? 'Включить анимацию' : 'Пауза');
+    document.querySelector('.console').classList.toggle('is-paused', paused);
+    if (visible && !paused && !document.hidden) frame = requestAnimationFrame(tick);
   }
-  pause.onclick=()=>{stopped=!stopped;play()};
-  media.onchange=()=>{stopped=media.matches;play()};
-  document.querySelectorAll('[data-shape]').forEach(btn=>btn.onclick=()=>{
-    mode=Number(btn.dataset.shape);
-    document.querySelectorAll('[data-shape]').forEach(b=>b.setAttribute('aria-pressed',String(btn===b)));
-    if(stopped){weight.forEach((v,i)=>weight[i]=Number(i===mode));draw()}
-  });
-  function move(e){
-    const box=root.getBoundingClientRect();
-    px=(e.clientX-box.left-cx)/scale;py=(cy-e.clientY+box.top)/scale;
-    active=true;
+  function select(index) {
+    mode = index;
+    controls.forEach((button, i) => button.setAttribute('aria-pressed', String(mode === i)));
+    if (paused || !visible) {
+      weights.forEach((_, i) => weights[i] = Number(mode === i));
+      pointer.strength = 0;
+      draw();
+    }
   }
-  root.addEventListener('pointermove',move);root.addEventListener('pointerdown',move);
-  for(const name of ['pointerleave','pointercancel','pointerup'])root.addEventListener(name,()=>{active=false;px=py=0});
-  document.addEventListener('visibilitychange',play);
-  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;play()}).observe(root);
-  new ResizeObserver(resize).observe(root);resize();play();
+  function move(event) {
+    if (paused) return;
+    const box = stage.getBoundingClientRect();
+    target.x = ((event.clientX - box.left) / box.width - .5) * width / scaleX;
+    target.y = ((event.clientY - box.top) / box.height - .5) * height / scaleY;
+    target.strength = 1;
+    // A quick tap can end before the next frame. Keep the impulse and let it decay.
+    if (event.type === 'pointerdown') Object.assign(pointer, target);
+  }
+  function release() { target.strength = 0 }
+
+  controls.forEach(button => button.addEventListener('click', () => select(Number(button.dataset.shape))));
+  pause.addEventListener('click', () => { paused = !paused; play() });
+  motion.addEventListener('change', () => { paused = motion.matches; play() });
+  stage.addEventListener('pointermove', move);
+  stage.addEventListener('pointerdown', move);
+  for (const name of ['pointerleave', 'pointerup', 'pointercancel']) stage.addEventListener(name, release);
+  document.addEventListener('visibilitychange', play);
+  new IntersectionObserver(([entry]) => {
+    visible = entry.intersectionRatio >= .1;
+    play();
+  }, { threshold: .1 }).observe(stage);
+  new ResizeObserver(resize).observe(stage);
+  document.querySelector('.console').hidden = false;
+  resize();
+  stage.querySelector('.still').hidden = true;
+  play();
 })();
