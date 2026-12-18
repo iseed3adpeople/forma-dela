@@ -2,43 +2,47 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f6f5ee">
 <title>Форма дела — студия интерактивной разработки</title>
 <meta name="description" content="Игры для сенсорных стендов, сайты и веб-сервисы.">
 <link rel="icon" href="mark.svg">
 <link rel="preload" href="golos.ttf" as="font" crossorigin>
-<link rel="preload" href="lora-italic.ttf" as="font" crossorigin>
 <link rel="stylesheet" href="style.css">
-<script defer src="app.js"></script><script defer src="light.js"></script>
+<script defer src="app.js"></script>
+<script defer src="light.js"></script>
 </head>
-<body>
-<div class="opening" id="top">
-<canvas id="light" aria-hidden="true"></canvas>
-<header><a class="brand" href="#top"><img width="39" height="36" src="mark.svg" alt="">Студия интерактивной<br>разработки</a>
-<nav><a href="#brief">Составить бриф</a></nav></header>
-<main class="hero">
+<body id="top">
+<header>
+<a class="brand" href="#top"><img width="36" height="32" src="mark.svg" alt="">Форма дела</a>
+<nav aria-label="Основное меню"><a href="projects.html">Проекты</a><a href="#brief">Составить бриф</a></nav>
+</header>
+<main>
+<section class="hero">
 <div class="pitch">
-<h1>Форма<br><em>дела</em></h1>
-<p>Разрабатываем игры для выставочных стендов, сайты и сервисы онлайн-записи.</p>
-<a class="work-link" href="projects.html">Все проекты</a>
+<p class="label">Студия интерактивной разработки</p>
+<h1>Форма<br>дела</h1>
+<p class="intro">Делаем игры для выставочных стендов, сайты и сервисы онлайн-записи</p>
+<a class="action" href="projects.html">Смотреть проекты</a>
 </div>
-<div class="deck">
+<div class="art">
+<div class="opening"><canvas id="light" aria-hidden="true"></canvas></div>
 <div class="scenes" role="group" aria-label="Форма частиц">
-<button data-shape="0" aria-pressed="true">Поток</button>
-<button data-shape="1" aria-pressed="false">Орбита</button>
-<button data-shape="2" aria-pressed="false">Волна</button>
-<button id="pause" aria-label="Пауза"></button>
-</div></div></main></div>
+<button data-shape="0" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 9Q10 0 18 9M2 13Q10 4 18 13M2 17Q10 8 18 17"/></svg>Поток</button>
+<button data-shape="1" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><ellipse cx="10" cy="10" rx="9" ry="3" transform="rotate(-36 10 10)"/></svg>Орбита</button>
+<button data-shape="2" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1 10Q5 0 10 10T19 10"/></svg>Волна</button>
+<button id="pause" aria-label="Пауза"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4v12M13 4v12"/><path d="M5 3l11 7-11 7z"/></svg></button>
+</div></div></section>
 <details id="brief">
 <summary>Составить бриф</summary>
-<div class="spread"><p>Опишите проект, затем скопируйте текст в переписку или скачайте его файлом. Сайт ничего не отправляет.</p>
+<div class="spread"><p>Запишите задачу и сроки. Готовый бриф можно скопировать в переписку или скачать. Сайт его никуда не отправляет.</p>
 <form>
 <label>Что нужно сделать?<textarea id="task" required rows="3" placeholder="Например, игру для стенда на выставке"></textarea></label>
-<label>Где это будет работать?<input id="place" placeholder="Сенсорный экран, телефон или сайт"></label>
+<label>Где это будет работать?<input id="place" placeholder="Например, сенсорный экран"></label>
 <label>Когда нужен запуск?<input id="deadline" placeholder="Дата или примерный срок"></label>
-<div class="actions"><button type="submit">Скопировать бриф</button><button type="button" id="download">Скачать .txt</button></div>
+<div class="actions"><button class="action" type="submit">Скопировать бриф</button><button type="button" id="download">Скачать TXT</button></div>
 <p role="status" id="feedback"></p><textarea id="manual" aria-label="Бриф для копирования" readonly hidden></textarea>
 </form></div></details>
+</main>
 <footer><a href="#top">Форма дела</a><a href="#top">Наверх</a></footer>
 </body></html>

@@ -92,7 +92,7 @@
       gl.uniform1f(U.size,scale);gl.uniform1f(U.time,t);
       gl.uniform1f(U.density,dpr*Math.max(.68,scale/290));
       gl.uniform3fv(U.mixShape,weight);gl.uniform3f(U.mouse,x,y,force);
-      gl.drawArrays(gl.POINTS,0,scale<250?60000:count);
+      gl.drawArrays(gl.POINTS,0,scale<200?48000:count);
     };
   }else{
     // Software rendering for browsers without WebGL.
@@ -116,13 +116,8 @@
     width=root.clientWidth;height=root.clientHeight;
     dpr=Math.min(devicePixelRatio,1.8);
     canvas.width=width*dpr;canvas.height=height*dpr;
-    if(width<=720){
-      const r=document.querySelector('.deck').getBoundingClientRect();
-      cx=width/2;scale=Math.min(width*.38,248);cy=r.top-root.getBoundingClientRect().top-scale*1.19;
-    }else{
-      cx=width/2+Math.min(width*.224,370);cy=height*.5;
-      scale=Math.min(width*.218,height*.372,430);
-    }
+    cx=width/2;cy=height/2;
+    scale=Math.min(width*.398,height*.415,480);
     draw();
   }
   function tick(now){
