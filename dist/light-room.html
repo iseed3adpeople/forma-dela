@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Подбор света — Просвет</title>
+  <meta name="description" content="Фотокаталог подвесного освещения. Соберите подборку по комнатам с количеством, заметками и ссылками на фотографии.">
+  <meta name="theme-color" content="#f6f4ee">
+  <link rel="preload" href="golos.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="prosvet.css">
+  <link rel="icon" href="mark.svg">
+  <script defer src="prosvet.js"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#main">Перейти к содержанию</a>
+  <header>
+    <a class="logo" translate="no" href="prosvet.html">Просвет</a>
+    <nav aria-label="Разделы сайта">
+      <a href="prosvet.html#collection">Каталог</a>
+      <a href="light-room.html#list">Мой список <span id="count">0</span></a>
+    </nav>
+  </header>
+  <main id="main" tabindex="-1">
+    <a class="back" href="prosvet.html#collection">← К фотографиям</a>
+    <section id="configure" class="config">
+      <figure><img id="scene" src="KP7p0-DRGbg.jpg" width="700" height="800" alt="Купольный плафон"><figcaption><a id="credit" target="_blank" rel="noopener noreferrer"></a></figcaption></figure>
+      <form id="choice" hidden>
+        <h1>Подбор света</h1>
+        <label>Вариант освещения<select name="model" id="model" aria-describedby="detail"></select></label>
+        <p id="detail" class="hint"></p>
+        <div class="pair">
+          <label>Комната<input name="room" autocomplete="off" aria-describedby="room-error" id="room" maxlength="48" placeholder="Например, кухня" required pattern=".*\S.*" list="rooms"></label>
+          <label>Штук<input type="number" name="qty" inputmode="numeric" aria-describedby="qty-error" id="qty" min="1" max="99" value="1" required></label>
+        </div>
+        <p class="error" id="room-error" role="alert" hidden>Укажите комнату, например «Кухня».</p>
+        <p class="error" id="qty-error" role="alert" hidden>Введите целое число от 1 до 99.</p>
+        <datalist id="rooms"><option>Кухня</option><option>Спальня</option><option>Гостиная</option><option>Прихожая</option></datalist>
+        <label>Заметка для дизайнера <span class="optional">Необязательно</span><textarea name="memo" autocomplete="off" id="memo" rows="2" maxlength="320" placeholder="Например, подвесить над центром стола"></textarea></label>
+        <button class="primary" id="add">Добавить в список</button>
+        <p role="status" id="status"></p>
+      </form>
+      <noscript>Включите JavaScript для подбора и сохранения.</noscript>
+    </section>
+    <section id="list" tabindex="-1"><h2>Мой список</h2>
+      <p id="storage" class="hint">Список сохранится в этом браузере. В печатной версии будут фотографии, в TXT — ссылки на них.</p>
+      <div id="items"></div><p id="total" aria-live="polite"></p>
+      <div class="tools"><button class="primary" id="download">Скачать TXT</button><button id="print">Печать</button><a href="prosvet.html#collection">К каталогу ↗</a></div>
+    </section>
+  </main>
+  <footer>
+    <p>Самостоятельный проект студии «Форма дела». Фотографии показывают идеи освещения. Названия описывают композиции, товары здесь не продаются.</p>
+    <a href="https://unsplash.com/license" target="_blank" rel="noopener noreferrer">Unsplash License ↗</a>
+    <a href="projects.html#prosvet">В портфолио студии ↗</a>
+  </footer>
+</body>
+</html>

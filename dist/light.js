@@ -15,6 +15,7 @@
   const pointer = { x: 0, y: 0, strength: 0 };
   const target = { x: 0, y: 0, strength: 0 };
   let paused = motion.matches, visible = true, mode = 0;
+  let travel = 0;
   let frame = 0, last = 0, time = 0;
   let width, height, scaleX, scaleY, exposure, image, pixels;
 
@@ -58,7 +59,7 @@
     const size = min(width, height);
     const intensity = 2.3 * size / segments * min(1.48, max(.74, size / 620));
     const [flow, orbit, wave] = weights;
-    const bend = sin(time), drift = sin(time * .82);
+    const bend = sin(time + travel * 2.4), drift = sin(time * .82 + travel);
     let spark = 0;
     exposure.fill(0);
 
@@ -67,6 +68,10 @@
     for (const { band, offset, light, start } of lines) {
       const tilt = band * PI / 3 - .6 + .32 * bend - .51 * offset;
       const ct = cos(tilt), st = sin(tilt);
+      // Each strand turns about the centre as the page moves past the stage.
+      const angle = travel * (.56 + band * .14 + offset * .10);
+      const axisX = cos(angle) * (1 - .18 * travel);
+      const axisY = sin(angle) * (1 - .18 * travel);
       let prevX, prevY;
       for (let i = 0; i <= segments; i++) {
         const t = i / segments, u = 2 * PI * t;
@@ -91,12 +96,17 @@
         }
         if (wave) {
           const dx = (t - .5) * 2.1;
-          const phase = 5 * dx + time * 1.6 + .85 * band + .67 * offset;
+          const phase = 5 * dx + travel * 3 + time * 1.6 + .85 * band + .67 * offset;
           x += wave * dx;
           y += wave * (.4 * sin(phase) + .16 * offset + .22 * band - .23 * dx);
           power += wave * (.64 + .28 * cos(2 * phase + offset * 3)) * sin(PI * t) ** .8;
         }
 
+        if (travel) {
+          const rotated = axisX * x - axisY * y;
+          y = axisY * x + axisX * y;
+          x = rotated;
+        }
         if (pointer.strength) {
           const dx = x - pointer.x, dy = y - pointer.y;
           const push = pointer.strength * exp(-9 * (dx * dx + dy * dy));
@@ -150,6 +160,8 @@
       last = now;
       time += dt * .56;
       const ease = 1 - exp(-dt * 9);
+      const progress = motion.matches ? 0 : min(1, max(0, scrollY / innerHeight));
+      travel += (progress - travel) * ease;
       for (const key of ['x', 'y', 'strength']) {
         pointer[key] += (target[key] - pointer[key]) * ease;
       }
@@ -166,6 +178,7 @@
   function play() {
     if (frame) cancelAnimationFrame(frame);
     frame = 0;
+    document.documentElement.classList.toggle('paused-motion', paused);
     pause.classList.toggle('paused', paused);
     pause.setAttribute('aria-label', paused ? 'Включить анимацию' : 'Пауза');
     document.querySelector('.console').classList.toggle('is-paused', paused);
@@ -173,6 +186,7 @@
   }
   function select(index) {
     mode = index;
+    try { sessionStorage.setItem('forma.shape', String(mode)); } catch {}
     controls.forEach((button, i) => button.setAttribute('aria-pressed', String(mode === i)));
     if (paused || !visible) {
       weights.forEach((_, i) => weights[i] = Number(mode === i));
@@ -192,8 +206,16 @@
   function release() { target.strength = 0 }
 
   controls.forEach(button => button.addEventListener('click', () => select(Number(button.dataset.shape))));
-  pause.addEventListener('click', () => { paused = !paused; play() });
-  motion.addEventListener('change', () => { paused = motion.matches; play() });
+  pause.addEventListener('click', () => {
+    paused = !paused;
+    try { sessionStorage.setItem('forma.paused', String(paused)); } catch {}
+    play();
+  });
+  motion.addEventListener('change', () => {
+    paused = motion.matches;
+    try { paused ||= sessionStorage.getItem('forma.paused') === 'true'; } catch {}
+    play();
+  });
   stage.addEventListener('pointermove', move);
   stage.addEventListener('pointerdown', move);
   for (const name of ['pointerleave', 'pointerup', 'pointercancel']) stage.addEventListener(name, release);
@@ -205,6 +227,11 @@
   new ResizeObserver(resize).observe(stage);
   document.querySelector('.console').hidden = false;
   resize();
+  try {
+    paused ||= sessionStorage.getItem('forma.paused') === 'true';
+    const preferred = Number(sessionStorage.getItem('forma.shape'));
+    if (controls[preferred]) select(preferred);
+  } catch { /* Storage is optional. */ }
   stage.querySelector('.still').hidden = true;
   play();
 })();

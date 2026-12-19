@@ -5,34 +5,38 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101011">
   <title>Форма дела — студия интерактивной разработки</title>
-  <meta name="description" content="Разрабатываем игры для выставочных стендов, сайты и сервисы онлайн-записи.">
+  <meta name="description" content="Разрабатываем сайты, приложения, сервисы онлайн-записи и игры для выставочных стендов.">
   <link rel="icon" href="mark.svg">
   <link rel="preload" href="golos.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="style.css">
+  <meta name="studio-email" content="">
   <script defer src="app.js"></script>
   <script defer src="light.js"></script>
+  <script defer src="motion.js"></script>
 </head>
 <body id="top">
+  <a class="skip" href="#content">Перейти к содержанию</a>
   <header class="shell">
-    <a class="brand" href="#top"><img width="36" height="32" src="mark.svg" alt="">Форма дела</a>
+    <a class="brand" translate="no" href="#top"><img width="36" height="32" src="mark.svg" alt="">Форма дела</a>
     <button class="menu" type="button" aria-expanded="false" aria-controls="navigation" hidden>
       Меню <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M1 6h16M1 12h16"/><path d="m3 3 12 12M3 15 15 3"/></svg>
     </button>
     <nav id="navigation" aria-label="Основное меню">
       <a href="projects.html">Проекты</a>
+      <a href="#services">Направления</a>
       <a class="outline" href="#brief">Составить бриф <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M4 15h11V4"/></svg></a>
     </nav>
   </header>
-  <main>
+  <main id="content" tabindex="-1">
     <section class="hero shell" aria-labelledby="headline">
       <div class="stage">
         <div class="pitch">
           <h1 id="headline">Студия<br>интерактивной<br>разработки</h1>
-          <p class="intro">Делаем игры для выставочных стендов, сайты и сервисы онлайн-записи</p>
+          <p class="intro">Разрабатываем сайты и приложения, создаём игры для выставок</p>
           <a class="action" href="projects.html">Смотреть проекты <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9h14m-6-6 6 6-6 6"/></svg></a>
         </div>
         <div class="opening" aria-hidden="true">
-          <img class="still" src="mark.svg" alt="">
+          <img width="42" height="38" class="still" src="mark.svg" alt="">
           <canvas id="light"></canvas>
         </div>
       </div>
@@ -50,26 +54,90 @@
         </div>
       </div>
     </section>
+    <section class="shell services" id="services" aria-labelledby="directions">
+      <h2 id="directions">Что делаем</h2>
+      <div class="directions">
+        <a class="direction" href="projects.html#prosvet">
+          <svg viewBox="0 0 180 120" aria-hidden="true"><path d="M8 42 Q46 8 90 42 T172 42"/><path d="M8 46 Q46 11 90 46 T172 46"/><path d="M8 50 Q46 14 90 50 T172 50"/><path d="M8 54 Q46 17 90 54 T172 54"/><path d="M8 58 Q46 20 90 58 T172 58"/><path d="M8 62 Q46 23 90 62 T172 62"/><path d="M8 66 Q46 26 90 66 T172 66"/><path d="M8 70 Q46 29 90 70 T172 70"/><path d="M8 74 Q46 32 90 74 T172 74"/><path d="M8 78 Q46 35 90 78 T172 78"/><path d="M8 82 Q46 38 90 82 T172 82"/><path d="M8 86 Q46 41 90 86 T172 86"/><path d="M8 90 Q46 44 90 90 T172 90"/></svg>
+          <h3>Сайты</h3><p>Каталоги и сайты услуг, где можно сравнить варианты и сделать выбор.</p><span>Сайт «Просвет» <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9h14m-6-6 6 6-6 6"/></svg></span>
+        </a>
+        <a class="direction" href="light-room.html">
+          <svg viewBox="0 0 180 120" aria-hidden="true"><path d="M8 60 Q45 -50 90 60 T172 60"/><path d="M8 60 Q45 -40 90 60 T172 60"/><path d="M8 60 Q45 -30 90 60 T172 60"/><path d="M8 60 Q45 -20 90 60 T172 60"/><path d="M8 60 Q45 -10 90 60 T172 60"/><path d="M8 60 Q45 0 90 60 T172 60"/><path d="M8 60 Q45 10 90 60 T172 60"/><path d="M8 60 Q45 20 90 60 T172 60"/><path d="M8 60 Q45 30 90 60 T172 60"/><path d="M8 60 Q45 40 90 60 T172 60"/><path d="M8 60 Q45 50 90 60 T172 60"/><path d="M8 60 Q45 60 90 60 T172 60"/><path d="M8 60 Q45 70 90 60 T172 60"/></svg>
+          <h3>Приложения</h3><p>Сервисы для записи на занятия, планирования и подбора товаров.</p><span>Подборка в «Просвете» <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9h14m-6-6 6 6-6 6"/></svg></span>
+        </a>
+        <a class="direction" href="projects.html#iskra-kamchatki">
+          <svg viewBox="0 0 180 120" aria-hidden="true"><path d="M10 90 L73 14 L170 90"/><path d="M15 90 L76 17 L165 90"/><path d="M20 90 L79 20 L160 90"/><path d="M25 90 L82 23 L155 90"/><path d="M30 90 L85 26 L150 90"/><path d="M35 90 L88 29 L145 90"/><path d="M40 90 L91 32 L140 90"/><path d="M45 90 L94 35 L135 90"/><path d="M50 90 L97 38 L130 90"/><path d="M55 90 L100 41 L125 90"/><path d="M60 90 L103 44 L120 90"/><path d="M65 90 L106 47 L115 90"/><path d="M70 90 L109 50 L110 90"/></svg>
+          <h3>Игры</h3><p>Сенсорные пазлы и викторины для посетителей выставочных стендов.</p><span>Игра «Искра Камчатки» <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9h14m-6-6 6 6-6 6"/></svg></span>
+        </a>
+      </div>
+    </section>
+    <section class="shell process" id="process" aria-labelledby="path">
+      <h2 id="path">Как работаем</h2>
+      <ol>
+        <li><h3>Задача</h3><p>Уточняем, кто будет пользоваться продуктом и зачем. Например, гостю выставки нужно понять правила без помощи ведущего.</p></li>
+        <li><h3>Прототип</h3><p>Собираем черновые экраны и проверяем, понятно ли человеку, что делать на каждом шаге.</p></li>
+        <li><h3>Дизайн и разработка</h3><p>Рисуем экраны, собираем рабочую версию и настраиваем реакцию на действия пользователя.</p></li>
+        <li><h3>Проверка и запуск</h3><p>Проверяем основные действия на устройствах, для которых сделали проект. Исправляем ошибки и согласуем запуск.</p></li>
+      </ol>
+    </section>
     <details class="shell" id="brief">
       <summary>Составить бриф <svg class="expand" viewBox="0 0 18 18" aria-hidden="true"><path d="M1 9h16"/><path d="M9 1v16"/></svg></summary>
       <div class="spread">
-        <p class="intro">Опишите задачу и сроки. Готовый бриф можно скопировать в переписку или скачать. Сайт никуда его не отправляет.</p>
-        <form>
-          <label>Что нужно сделать?
-            <textarea id="task" required rows="3" placeholder="Например, игру для стенда на выставке"></textarea>
-          </label>
-          <label>Где это будет работать?
-            <input id="place" placeholder="Например, на сенсорном экране">
+        <div class="guide">
+          <p class="intro" id="task-help">Опишите, для кого проект и что человек сможет сделать. Это единственное обязательное поле.</p>
+          <p class="offline">Отправка пока недоступна. Готовый бриф можно скопировать или скачать.</p>
+          <div id="examples" hidden>
+            <p id="kind-label">Что планируете?</p>
+            <div role="group" aria-labelledby="kind-label">
+              <button type="button" aria-pressed="false">Сайт</button>
+              <button type="button" aria-pressed="false">Приложение</button>
+              <button type="button" aria-pressed="false">Игра</button>
+              <button type="button" aria-pressed="true">Пока не знаю</button>
+            </div>
+          </div>
+        </div>
+        <noscript>Для подготовки брифа включите JavaScript. Отправка не подключена.</noscript>
+        <form hidden>
+          <div class="task-field">
+            <label for="task">Задача <span class="required" aria-hidden="true">*</span></label>
+            <button type="button" id="sample" hidden>Вставить пример</button>
+            <textarea name="task" autocomplete="off" id="task" required aria-describedby="task-help task-error" rows="4" placeholder="Что хотите изменить и для кого?"></textarea>
+            <span id="task-error" role="alert" hidden>Коротко опишите задачу или вставьте пример.</span>
+          </div>
+          <label><span id="question">Где это будет работать?</span>
+            <input name="place" autocomplete="off" id="place" placeholder="Например, в браузере или на стенде">
           </label>
           <label>Когда нужен запуск?
-            <input id="deadline" placeholder="Дата или примерный срок">
+            <input name="deadline" autocomplete="off" id="deadline" placeholder="Дата, примерный срок или пока неизвестно">
           </label>
-          <div class="actions">
-            <button type="submit" class="action">Скопировать бриф <svg viewBox="0 0 18 18" aria-hidden="true"><rect x="6.5" y="6.5" width="9.5" height="9.5" rx="1.5"/><path d="M11.5 4v-.5A1.5 1.5 0 0 0 10 2H3.5A1.5 1.5 0 0 0 2 3.5V10a1.5 1.5 0 0 0 1.5 1.5H4"/></svg></button>
-            <button type="button" id="download" class="link"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 1.5v10m-4-4 4 4 4-4M2 12v3a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3"/></svg> Скачать TXT</button>
+          <div class="reply-field">
+            <label for="reply">Куда ответить? <span>Необязательно</span></label>
+            <input id="reply" name="reply" maxlength="254" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="reply-note reply-error" placeholder="Почта или @имя в Telegram">
+            <span id="reply-error" role="alert" hidden>Укажите почту с доменом или Telegram в формате @username. Можно оставить поле пустым.</span>
+            <p id="reply-note" class="note">Контакт попадёт в текст брифа и черновик в этой вкладке.</p>
           </div>
-          <p id="feedback" role="status"></p>
-          <textarea id="manual" rows="4" aria-label="Бриф для копирования" readonly hidden></textarea>
+          <div id="review" hidden>
+            <button type="button" aria-expanded="false" aria-controls="message">Проверить текст брифа
+              <svg viewBox="0 0 18 18" aria-hidden="true"><path d="m3 6 6 6 6-6"/></svg>
+            </button>
+            <p id="message" hidden></p>
+          </div>
+          <section class="handoff" aria-labelledby="next">
+            <h2 id="next">Как передать бриф</h2>
+            <p id="contact" data-placeholder="true">Контакт студии <span>Пока не указан</span></p>
+            <p id="instructions" class="note">Если вы уже общаетесь со студией, вставьте текст в переписку. Если нет, сохраните файл на будущее.</p>
+          </section>
+          <div class="actions">
+            <button type="submit" class="action" aria-describedby="contact">Скопировать бриф <svg viewBox="0 0 18 18" aria-hidden="true"><rect x="6.5" y="6.5" width="9.5" height="9.5" rx="1.5"/><path d="M11.5 4v-.5A1.5 1.5 0 0 0 10 2H3.5A1.5 1.5 0 0 0 2 3.5V10a1.5 1.5 0 0 0 1.5 1.5H4"/></svg></button>
+            <button type="button" id="download" class="link"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 1.5v10m-4-4 4 4 4-4M2 12v3a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3"/></svg> Скачать TXT</button>
+            <button type="button" class="link" id="share" hidden>Поделиться…</button>
+          </div>
+          <p id="feedback" role="status" aria-live="polite" aria-atomic="true"></p>
+          <textarea id="manual" aria-describedby="feedback" rows="4" aria-label="Бриф для копирования" readonly hidden></textarea>
+          <div class="draft" hidden>
+            <span id="saved" role="status"></span>
+            <button type="button" id="clear">Очистить</button>
+          </div>
         </form>
       </div>
     </details>

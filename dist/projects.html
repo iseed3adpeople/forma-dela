@@ -10,33 +10,50 @@
   <link rel="preload" href="golos.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="style.css">
   <script defer src="app.js"></script>
-  <script defer src="volcano.js"></script>
+  <script defer src="motion.js"></script>
 </head>
 <body id="top">
+  <a class="skip" href="#content">Перейти к содержанию</a>
   <header class="shell">
-    <a class="brand" href="index.html"><img width="36" height="32" src="mark.svg" alt="">Форма дела</a>
+    <a class="brand" translate="no" href="index.html"><img width="36" height="32" src="mark.svg" alt="">Форма дела</a>
     <button class="menu" type="button" aria-expanded="false" aria-controls="navigation" hidden>
       Меню <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M1 6h16M1 12h16"/><path d="m3 3 12 12M3 15 15 3"/></svg>
     </button>
     <nav id="navigation" aria-label="Основное меню">
       <a href="projects.html" aria-current="page">Проекты</a>
+      <a href="index.html#services">Направления</a>
       <a class="outline" href="index.html#brief">Составить бриф <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M4 15h11V4"/></svg></a>
     </nav>
   </header>
-  <main class="portfolio shell">
+  <main id="content" tabindex="-1" class="portfolio shell">
     <h1>Проекты</h1>
     <article class="project" id="iskra-kamchatki">
       <a href="iskra-kamchatki.html" class="cover" aria-label="Открыть проект «Искра Камчатки»">
-        <canvas width="1500" height="1125" id="volcano" aria-hidden="true"></canvas>
-        <img src="iskra-portrait.webp" alt="Корякская неваляшка в белой кухлянке" width="867" height="1500">
+        <img fetchpriority="high" src="iskra-art.svg" width="1200" height="900" alt="Иллюстрация к проекту. Искра над контурным вулканом">
       </a>
       <div>
-        <p class="label">Игра для сенсорного стенда</p>
+        <p class="label">Сенсорная игра для выставки</p>
         <h2>Искра<br>Камчатки</h2>
-        <p class="intro">Гости выставки собирают корякскую неваляшку из фрагментов. Когда последняя деталь встаёт на место, на экране появляется факт о Камчатке.</p>
-        <a class="action" href="iskra-kamchatki.html">Смотреть проект <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9h14m-6-6 6 6-6 6"/></svg></a>
+        <dl class="notes"><div><dt>Задача</dt><dd>Познакомить гостей выставки с Камчаткой через игру.</dd></div><div><dt>Решение</dt><dd>Игрок выбирает корякскую неваляшку и собирает её на сенсорном стенде.</dd></div><div><dt>Результат</dt><dd>Когда пазл собран, на экране появляется факт о Камчатке. Следующий гость может сразу начать игру.</dd></div></dl>
+        <a class="action" href="iskra-kamchatki.html">Смотреть кейс <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9h14m-6-6 6 6-6 6"/></svg></a>
       </div>
     </article>
+    <article id="prosvet" class="project">
+      <a class="demo-cover" href="prosvet.html" aria-label="Открыть сайт «Просвет»">
+        <img loading="lazy" src="prosvet-cover.jpg" width="1200" height="900" alt="Главная страница «Просвета» с фотографиями подвесного освещения">
+      </a>
+      <div>
+        <p class="label">Самостоятельный проект студии</p>
+        <h2>Просвет</h2>
+        <dl class="notes">
+          <div><dt>Задача</dt><dd>Собрать примеры освещения для разных комнат перед встречей с дизайнером.</dd></div>
+          <div><dt>Решение</dt><dd>Фотокаталог с фильтрами. К каждому снимку можно добавить комнату, количество светильников и заметку.</dd></div>
+          <div><dt>Результат</dt><dd>Подборку можно распечатать с фотографиями или скачать как текст со ссылками на оригиналы.</dd></div>
+        </dl>
+        <a class="action" href="prosvet.html">Открыть сайт <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9h14m-6-6 6 6-6 6"/></svg></a>
+      </div>
+    </article>
+    <div class="end"><a class="link" href="index.html#services">Направления</a><a class="action" href="index.html#brief">Составить бриф <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9h14m-6-6 6 6-6 6"/></svg></a></div>
   </main>
   <footer class="shell">
     <a href="index.html">Форма дела</a>

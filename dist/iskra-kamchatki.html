@@ -10,23 +10,26 @@
   <link rel="preload" href="golos.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="style.css">
   <script defer src="app.js"></script>
+  <script defer src="motion.js"></script>
 </head>
 <body id="top">
+  <a class="skip" href="#content">Перейти к содержанию</a>
   <header class="shell">
-    <a class="brand" href="index.html"><img width="36" height="32" src="mark.svg" alt="">Форма дела</a>
+    <a class="brand" translate="no" href="index.html"><img width="36" height="32" src="mark.svg" alt="">Форма дела</a>
     <button class="menu" type="button" aria-expanded="false" aria-controls="navigation" hidden>
       Меню <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M1 6h16M1 12h16"/><path d="m3 3 12 12M3 15 15 3"/></svg>
     </button>
     <nav id="navigation" aria-label="Основное меню">
       <a href="projects.html">Проекты</a>
+      <a href="index.html#services">Направления</a>
       <a class="outline" href="index.html#brief">Составить бриф <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M4 15h11V4"/></svg></a>
     </nav>
   </header>
-  <main class="case shell">
+  <main id="content" tabindex="-1" class="case shell">
     <a class="link back" href="projects.html"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M16 9H2m6-6L2 9l6 6"/></svg> Все проекты</a>
     <div class="title">
       <h1>Искра Камчатки</h1>
-      <p class="intro">Для выставочного стенда мы сделали сенсорный пазл с двумя корякскими неваляшками</p>
+      <p class="intro">Как познакомить гостей выставки с Камчаткой? Мы сделали сенсорный пазл. Собрав одну из двух неваляшек, игрок открывает факт о регионе.</p>
     </div>
     <ol class="story" aria-label="Этапы игры">
       <li class="step">
@@ -43,7 +46,7 @@
           <h2>Сборка</h2>
           <p class="intro">Игрок перемещает фрагменты с краёв экрана в центр. Здесь уже собраны девять деталей из двенадцати.</p>
         </div>
-        <img src="assemble.jpg" width="1440" height="900" alt="Девять деталей на своих местах, ещё три по краям игрового поля">
+        <img loading="lazy" src="assemble.jpg" width="1440" height="900" alt="Девять деталей на своих местах, ещё три по краям игрового поля">
       </li>
       <li class="step">
         <div class="caption">
@@ -51,7 +54,7 @@
           <h2>Последняя деталь</h2>
           <p class="intro">Рядом с собранной игрушкой появляется факт о Камчатке. Можно сыграть ещё раз или передать стенд следующему гостю.</p>
         </div>
-        <img src="finish.jpg" width="1440" height="900" alt="Собранная игрушка и факт о Камчатке">
+        <img loading="lazy" src="finish.jpg" width="1440" height="900" alt="Собранная игрушка и факт о Камчатке">
       </li>
     </ol>
     <div class="end">
@@ -59,6 +62,19 @@
       <a class="action" href="index.html#brief">Составить бриф <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 15 15 3M4 3h11v11"/></svg></a>
     </div>
   </main>
+  <dialog id="gallery" aria-label="Экраны игры">
+    <div class="viewer-bar">
+      <span id="slide" aria-live="polite"></span>
+      <button type="button" aria-label="Закрыть" autofocus><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M3 15 15 3"/></svg></button>
+    </div>
+    <div class="frame"><img src="choose.jpg" width="1440" height="900" alt=""></div>
+    <div class="viewer-bar">
+      <button type="button" aria-label="Предыдущий экран"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M16 9H2m6-6L2 9l6 6"/></svg></button>
+      <button type="button" id="zoom">Увеличить</button>
+      <button type="button" aria-label="Следующий экран"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9h14m-6-6 6 6-6 6"/></svg></button>
+    </div>
+  </dialog>
+  <script src="gallery.js"></script>
   <footer class="shell">
     <a href="index.html">Форма дела</a>
     <a class="link" href="#top">Наверх <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 16V2m-6 6 6-6 6 6"/></svg></a>
